@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Great American West — Sep 14–21, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#16352A;
+    --pine-2:#1E4536;
+    --cream:#F6F0DF;
+    --gold:#E8B54D;
+    --rust:#C0632F;
+    --sage:#8FAE94;
+    --lake:#2E5266;
+    --ink:#12241D;
+    --display:'Fraunces', Georgia, serif;
+    --body:'Archivo', -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--pine);color:var(--cream);font-family:var(--body);overflow:hidden}
+  #deck{position:fixed;inset:0}
+  .slide{position:absolute;inset:0;display:none;padding-bottom:64px}
+  .slide.active{display:flex}
+  @media (prefers-reduced-motion:no-preference){
+    .slide.active{animation:fadeIn .45s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  }
+  /* ---------- split layout: photo collage + content ---------- */
+  .split{flex-direction:row}
+  .photo-pane{
+    flex:0 0 55%;min-width:0;
+    display:grid;grid-template-rows:58% 42%;
+    gap:6px;background:var(--ink);padding:0 6px 0 0;
+  }
+  .ph{position:relative;overflow:hidden}
+  .ph .fillbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-size:clamp(15px,1.4vw,20px);color:rgba(246,240,223,.85);
+    text-align:center;padding:12px}
+  .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+  .ph img.loaded{opacity:1}
+  .ph .tag{
+    position:absolute;left:10px;bottom:8px;z-index:2;
+    font-size:clamp(11px,1vw,13px);font-weight:700;letter-spacing:.05em;
+    color:var(--cream);background:rgba(18,36,29,.62);
+    padding:4px 10px;border-radius:4px;backdrop-filter:blur(2px);
+  }
+  .ph-big{grid-row:1}
+  .ph-tiles{grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-height:0}
+  .ph-tiles.solo{grid-template-columns:1fr}
+  /* fallback cell colors */
+  .bg-lake{background:var(--lake)} .bg-sage{background:#5F8368}
+  .bg-rust{background:var(--rust)} .bg-gold{background:#B98A2E}
+  .bg-pine{background:var(--pine-2)}
+  /* ---------- content pane ---------- */
+  .content-pane{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4.5vh 4.5vw 4.5vh 3.5vw;min-width:0}
+  .eyebrow{font-size:clamp(12px,1.2vw,15px);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+  .slide h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,58px);line-height:1.05;margin-bottom:16px;color:var(--cream)}
+  .slide h1 .accent{color:var(--gold)}
+  .lede{font-size:clamp(15px,1.4vw,20px);line-height:1.55;color:#DDD5C0;max-width:56ch;margin-bottom:20px}
+  .stops{list-style:none;margin:0 0 22px}
+  .stops li{display:flex;gap:12px;align-items:baseline;font-size:clamp(14px,1.3vw,18px);line-height:1.45;color:var(--cream);padding:6px 0;border-bottom:1px solid rgba(246,240,223,.12)}
+  .stops li:last-child{border-bottom:none}
+  .stops .tick{color:var(--gold);font-weight:700;flex:0 0 auto}
+  .stops b{color:var(--gold);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(246,240,223,.08);border:1px solid rgba(246,240,223,.22);border-radius:999px;padding:7px 15px;font-size:clamp(12px,1.1vw,15px);font-weight:500;color:var(--cream)}
+  .chip .em{font-style:normal}
+  .chip.sleep{background:rgba(232,181,77,.14);border-color:rgba(232,181,77,.5)}
+  /* ---------- full-bleed slides ---------- */
+  .full{align-items:center;justify-content:center;text-align:center;position:relative}
+  .full .photo-bg{position:absolute;inset:0;overflow:hidden}
+  .full .photo-bg img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+  .full .photo-bg img.loaded{opacity:1}
+  .full .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,36,29,.55) 0%,rgba(18,36,29,.30) 45%,rgba(18,36,29,.80) 100%)}
+  .full .center{position:relative;max-width:920px;padding:0 6vw}
+  .full h1{font-size:clamp(42px,6.6vw,92px);margin-bottom:14px}
+  .full .sub{font-family:var(--display);font-weight:400;font-size:clamp(18px,2.1vw,29px);color:var(--gold);margin-bottom:24px}
+  .full .meta{font-size:clamp(13px,1.35vw,18px);letter-spacing:.14em;text-transform:uppercase;color:#E6DEC8}
+  .full .meta .dot{color:var(--gold);padding:0 10px}
+  /* art backdrop for full slides */
+  .art{position:absolute;inset:0}
+  .art svg{width:100%;height:100%;display:block}
+  /* ---------- route overview ---------- */
+  .routewrap{flex-direction:column;align-items:center;justify-content:center;padding:4vh 5vw 64px}
+  .routewrap h1{text-align:center;margin-bottom:8px}
+  .routewrap .lede{text-align:center;margin:0 auto 28px}
+  .routemap{width:min(1150px,94vw)}
+  /* ---------- checklist ---------- */
+  .booklist{list-style:none;max-width:62ch}
+  .booklist li{display:flex;gap:14px;align-items:baseline;font-size:clamp(15px,1.4vw,20px);line-height:1.45;padding:9px 0;border-bottom:1px solid rgba(246,240,223,.12)}
+  .booklist .n{font-family:var(--display);font-weight:800;color:var(--rust);background:var(--cream);border-radius:50%;width:1.7em;height:1.7em;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:.85em}
+  .credit{margin-top:22px;font-size:12px;color:rgba(246,240,223,.5);letter-spacing:.04em}
+  /* ---------- comfort grid ---------- */
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px}
+  .card{background:rgba(246,240,223,.06);border:1px solid rgba(246,240,223,.16);border-radius:14px;padding:20px 22px}
+  .card .big{font-size:clamp(24px,2.5vw,36px);font-family:var(--display);font-weight:800;color:var(--gold);margin-bottom:6px}
+  .card p{font-size:clamp(13px,1.2vw,16px);line-height:1.5;color:#E2DAC4}
+  /* ---------- journey ribbon ---------- */
+  #ribbon{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--ink);border-top:1px solid rgba(246,240,223,.14);display:flex;align-items:center;padding:0 190px 0 26px;z-index:20}
+  .rline{position:relative;flex:1;height:2px;background:rgba(246,240,223,.22)}
+  .rstop{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px}
+  .rstop .dotm{width:11px;height:11px;border-radius:50%;background:var(--ink);border:2px solid rgba(246,240,223,.5);transition:all .3s ease}
+  .rstop .lbl{position:absolute;top:-22px;white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,240,223,.55);transition:color .3s ease}
+  .rstop.here .dotm{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(232,181,77,.22);width:13px;height:13px}
+  .rstop.here .lbl{color:var(--gold)}
+  .rstop.done .dotm{background:rgba(246,240,223,.55);border-color:rgba(246,240,223,.55)}
+  /* ---------- nav ---------- */
+  #nav{position:fixed;right:18px;bottom:12px;z-index:30;display:flex;align-items:center;gap:10px}
+  #nav button{background:var(--cream);color:var(--ink);border:none;cursor:pointer;width:40px;height:40px;border-radius:50%;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  #nav button:hover{background:var(--gold)}
+  #nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  #counter{font-size:13px;font-weight:700;letter-spacing:.08em;color:rgba(246,240,223,.8);min-width:52px;text-align:center}
+  #hint{position:fixed;left:26px;bottom:74px;z-index:30;font-size:12px;color:rgba(246,240,223,.45);letter-spacing:.06em}
+  #diagbar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--gold);color:var(--ink);
+    font-size:14px;font-weight:700;text-align:center;padding:10px 16px;letter-spacing:.02em}
+  @media (max-width:840px){
+    .split{flex-direction:column}
+    .photo-pane{flex:0 0 46%;padding:0}
+    .content-pane{padding:20px 20px 90px;overflow-y:auto;justify-content:flex-start}
+    #ribbon{padding-right:120px}
+    .rstop .lbl{display:none}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- ========== 1 · TITLE ========== -->
+  <section class="slide full" data-stop="0">
+    <div class="photo-bg">
+      <div class="art" data-art="teton"></div>
+      <img data-file="Nez Perce Peak Middle Teton Grand Teton Mount Owen Teewinot Mountain - Grand Teton NP 8-09-2014.jpg" alt="The Teton Range">
+    </div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="eyebrow">September 14 – 21, 2026</div>
+      <h1>The Great<br>American West</h1>
+      <div class="sub">Grand Teton &amp; Yellowstone — with Mom and Dad</div>
+      <div class="meta">8 days <span class="dot">•</span> 2 national parks <span class="dot">•</span> unpack only 3 times</div>
+    </div>
+  </section>
+
+  <!-- ========== 2 · ROUTE ========== -->
+  <section class="slide routewrap" data-stop="0">
+    <div>
+      <div class="eyebrow" style="text-align:center">The whole journey on one page</div>
+      <h1 style="text-align:center">Fly in south, drift north,<br>fly home from the top</h1>
+      <p class="lede">One direction the whole way — no backtracking. The longest single drive is about 2½ hours, broken up by famous stops.</p>
+    </div>
+    <svg class="routemap" viewBox="0 0 1150 330" role="img" aria-label="Route: Chicago to Jackson Hole, Victor, Grand Teton, West Yellowstone, Bozeman, home">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#E8B54D"/>
+        </marker>
+      </defs>
+      <path d="M70,250 C 170,250 190,250 250,250" stroke="#8FAE94" stroke-width="3" fill="none" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+      <path d="M300,250 C 360,250 380,250 430,250" stroke="#E8B54D" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+      <path d="M480,250 C 540,240 560,200 600,170" stroke="#E8B54D" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+      <path d="M640,150 C 690,115 710,105 760,95" stroke="#E8B54D" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+      <path d="M815,90 C 880,80 900,75 950,68" stroke="#E8B54D" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+      <path d="M1000,62 C 1050,58 1060,56 1090,54" stroke="#8FAE94" stroke-width="3" fill="none" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+      <g font-family="Archivo, sans-serif" text-anchor="middle">
+        <circle cx="70" cy="250" r="9" fill="#F6F0DF"/>
+        <text x="70" y="285" fill="#F6F0DF" font-size="15" font-weight="700">CHICAGO</text>
+        <text x="70" y="304" fill="#8FAE94" font-size="12">Mon Sep 14 · fly out</text>
+        <circle cx="275" cy="250" r="9" fill="#E8B54D"/>
+        <text x="275" y="285" fill="#F6F0DF" font-size="15" font-weight="700">JACKSON HOLE ✈</text>
+        <text x="275" y="304" fill="#8FAE94" font-size="12">land in the mountains</text>
+        <circle cx="455" cy="250" r="11" fill="#C0632F"/>
+        <text x="455" y="285" fill="#F6F0DF" font-size="15" font-weight="700">VICTOR, IDAHO</text>
+        <text x="455" y="304" fill="#E8B54D" font-size="12" font-weight="700">🛏 3 nights · our Teton base</text>
+        <text x="455" y="228" fill="#8FAE94" font-size="12">35 min over Teton Pass</text>
+        <circle cx="620" cy="160" r="9" fill="#E8B54D"/>
+        <text x="620" y="196" fill="#F6F0DF" font-size="15" font-weight="700">GRAND TETON</text>
+        <text x="620" y="214" fill="#8FAE94" font-size="12">Tue–Wed · Raluca lands Thu 12:07</text>
+        <circle cx="788" cy="92" r="11" fill="#C0632F"/>
+        <text x="788" y="128" fill="#F6F0DF" font-size="15" font-weight="700">WEST YELLOWSTONE</text>
+        <text x="788" y="146" fill="#E8B54D" font-size="12" font-weight="700">🛏 3 nights · our cottage</text>
+        <text x="700" y="60" fill="#8FAE94" font-size="12">Thu–Sat · geysers, canyon, bison</text>
+        <circle cx="975" cy="65" r="11" fill="#C0632F"/>
+        <text x="975" y="101" fill="#F6F0DF" font-size="15" font-weight="700">BOZEMAN</text>
+        <text x="975" y="119" fill="#E8B54D" font-size="12" font-weight="700">🛏 1 night</text>
+        <text x="975" y="34" fill="#8FAE94" font-size="12">Sun via Mammoth Hot Springs</text>
+        <circle cx="1095" cy="53" r="9" fill="#F6F0DF"/>
+        <text x="1095" y="20" fill="#F6F0DF" font-size="15" font-weight="700">HOME ✈</text>
+        <text x="1095" y="90" fill="#8FAA94" font-size="12">Mon 7:54 AM</text>
+      </g>
+    </svg>
+  </section>
+
+  <!-- ========== 3 · DAY 1 ========== -->
+  <section class="slide split" data-stop="1">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-lake">
+        <div class="fillbg">The Teton Range</div>
+        <img data-file="Grand Teton National Park 2.jpg" alt="Grand Teton National Park scenery">
+        <span class="tag">The view that greets us</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-sage">
+          <div class="fillbg">Sunrise in the park</div>
+          <img data-file="Beaver Creek sunrise (29077812134).jpg" alt="Sunrise at Beaver Creek, Grand Teton">
+          <span class="tag">September mornings</span>
+        </div>
+        <div class="ph bg-rust">
+          <div class="fillbg">Wildlife country</div>
+          <img data-file="Bison plains, Grand Teton National Park - panoramio.jpg" alt="Bison on the plains of Grand Teton">
+          <span class="tag">Neighbors from Day 1</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 1 · Monday, Sep 14</div>
+      <h1>We land <span class="accent">inside</span> a national park</h1>
+      <p class="lede">Jackson Hole is the only airport in America inside a national park — the Tetons greet us at the runway. Then a short, pretty drive to our quiet base town in Idaho.</p>
+      <ul class="stops">
+        <li><span class="tick">✈</span><span>Morning flight, Chicago → Jackson Hole</span></li>
+        <li><span class="tick">→</span><span><b>35-minute drive</b> over Teton Pass to Victor, Idaho</span></li>
+        <li><span class="tick">☕</span><span>Check in, stroll the small-town main street, easy dinner, early night</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> ~35 min</div>
+        <div class="chip"><span class="em">🚶</span> Rest day — no walking</div>
+        <div class="chip sleep"><span class="em">🛏</span> Cobblestone Hotel &amp; Suites · Victor, ID</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4 · DAY 2 ========== -->
+  <section class="slide split" data-stop="2">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-lake">
+        <div class="fillbg">Oxbow Bend</div>
+        <img data-file="Oxbow Bend overlook of Snake River.JPG" alt="Oxbow Bend — the Tetons mirrored in the Snake River">
+        <span class="tag">Oxbow Bend — steps from the car</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-rust">
+          <div class="fillbg">Mormon Row</div>
+          <img data-file="Grand Teton-Mormon Row 04.JPG" alt="Mormon Row barn beneath the Tetons">
+          <span class="tag">Mormon Row barns</span>
+        </div>
+        <div class="ph bg-sage">
+          <div class="fillbg">Snake River</div>
+          <img data-file="Oxbow bend.jpg" alt="Oxbow Bend, another angle">
+          <span class="tag">Mount Moran's mirror</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 2 · Tuesday, Sep 15</div>
+      <h1>Grand Teton's <span class="accent">front row</span></h1>
+      <p class="lede">The most beautiful roadside views in America — every one of them steps from the car.</p>
+      <ul class="stops">
+        <li><span class="tick">1</span><span><b>Oxbow Bend</b> — the mountains mirrored in the Snake River</span></li>
+        <li><span class="tick">2</span><span><b>Snake River Overlook</b> — the classic sweeping panorama</span></li>
+        <li><span class="tick">3</span><span><b>Mormon Row</b> — the most photographed barn in America</span></li>
+        <li><span class="tick">4</span><span><b>Signal Mountain Summit</b> — we <i>drive</i> to the top for the view</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> Short hops all day</div>
+        <div class="chip"><span class="em">🚶</span> Under 1 mile, all flat</div>
+        <div class="chip sleep"><span class="em">🛏</span> Victor, ID — same room</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5 · DAY 3 ========== -->
+  <section class="slide split" data-stop="2">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-lake">
+        <div class="fillbg">Jenny Lake</div>
+        <img data-file="Aerial image of Jenny Lake (view from the east).jpg" alt="Jenny Lake beneath the Cathedral Group of the Tetons">
+        <span class="tag">Jenny Lake at the foot of the peaks</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-sage">
+          <div class="fillbg">Dawn water</div>
+          <img data-file="Beaver Creek sunrise (29077812134).jpg" alt="Still dawn water in Grand Teton">
+          <span class="tag">Schwabacher-style mornings</span>
+        </div>
+        <div class="ph bg-rust">
+          <div class="fillbg">The valley</div>
+          <img data-file="Bison plains, Grand Teton National Park - panoramio.jpg" alt="Wildlife on the valley floor">
+          <span class="tag">Life on the valley floor</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 3 · Wednesday, Sep 16</div>
+      <h1>Still water &amp; <span class="accent">cowboy town</span> charm</h1>
+      <p class="lede">A gentle day: mirror-calm morning water, a lakeside stroll as far as feels good, and an afternoon in Jackson's famous square.</p>
+      <ul class="stops">
+        <li><span class="tick">1</span><span><b>Schwabacher Landing</b> — peaks reflected in beaver ponds, a 5-minute flat walk</span></li>
+        <li><span class="tick">2</span><span><b>Jenny Lake</b> — shoreline stroll at our pace</span></li>
+        <li><span class="tick">3</span><span><b>Jackson town square</b> — elk-antler arches, shops &amp; huckleberry ice cream</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> Easy loop day</div>
+        <div class="chip"><span class="em">🚶</span> 1–2 gentle miles, benches everywhere</div>
+        <div class="chip sleep"><span class="em">🛏</span> Victor, ID — same room</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6 · DAY 4 ========== -->
+  <section class="slide split" data-stop="3">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-lake">
+        <div class="fillbg">West Thumb &amp; Yellowstone Lake</div>
+        <img data-file="Sunrise, West Thumb Geyser Basin (7dee64ae-7f6f-4a72-8227-b96c90821eab).jpg" alt="Sunrise at West Thumb Geyser Basin on Yellowstone Lake">
+        <span class="tag">West Thumb on Yellowstone Lake</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-gold">
+          <div class="fillbg">Abyss Pool</div>
+          <img data-file="Abyss Pool hot spring in West Thumb Geyser Basin.JPG" alt="Abyss Pool hot spring">
+          <span class="tag">Abyss Pool, from the boardwalk</span>
+        </div>
+        <div class="ph bg-sage">
+          <div class="fillbg">Lewis River</div>
+          <img data-file="Lewis River, Yellowstone National Park, looking towards north 20110818 3.jpg" alt="Lewis River near the South Entrance">
+          <span class="tag">The drive in, past Lewis Falls</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 4 · Thursday, Sep 17</div>
+      <h1><span class="accent">Raluca joins</span> — and into Yellowstone</h1>
+      <p class="lede">Her nonstop from Chicago lands at 12:07. We scoop her up at 1:00 and roll north into the world's first national park.</p>
+      <ul class="stops">
+        <li><span class="tick">✈</span><span><b>1:00 PM</b> — pick up Raluca at Jackson Hole airport</span></li>
+        <li><span class="tick">→</span><span>North through Yellowstone's <b>South Entrance</b>, past <b>Lewis Falls</b></span></li>
+        <li><span class="tick">2</span><span><b>West Thumb</b> — hot springs on the lakeshore, flat boardwalk</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> ~2½ hrs, broken into stops</div>
+        <div class="chip"><span class="em">🚶</span> One flat boardwalk, ~½ mile</div>
+        <div class="chip sleep"><span class="em">🛏</span> Our cottage · West Yellowstone — 3 nights</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7 · DAY 5 ========== -->
+  <section class="slide split" data-stop="3">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-rust">
+        <div class="fillbg">Grand Prismatic Spring</div>
+        <img data-file="Grand Prismatic Spring 2013.jpg" alt="The rainbow colors of Grand Prismatic Spring">
+        <span class="tag">Grand Prismatic — wider than a football field</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-sage">
+          <div class="fillbg">Old Faithful</div>
+          <img data-file="Old Faithful Geyser erupting with rainbow and visitors watching as seen from the Old Faithful Inn (9b413c32-1dd8-b71b-0b8c-6fad4b875deb).jpg" alt="Old Faithful erupting with a rainbow as visitors watch">
+          <span class="tag">Old Faithful, front-row benches</span>
+        </div>
+        <div class="ph bg-gold">
+          <div class="fillbg">From above</div>
+          <img data-file="Aerial image of Grand Prismatic Spring (view from the south).jpg" alt="Aerial view of Grand Prismatic Spring">
+          <span class="tag">The rainbow from the air</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 5 · Friday, Sep 18</div>
+      <h1>Geysers &amp; the <span class="accent">rainbow spring</span></h1>
+      <p class="lede">The day Yellowstone is famous for. Boardwalks, benches, and the earth putting on a show every 90 minutes.</p>
+      <ul class="stops">
+        <li><span class="tick">1</span><span><b>Old Faithful</b> — erupts ~every 90 minutes; benches at the front row</span></li>
+        <li><span class="tick">2</span><span><b>Upper Geyser Basin</b> boardwalks — as much or as little as we like</span></li>
+        <li><span class="tick">3</span><span><b>Grand Prismatic Spring</b> — half-mile flat loop</span></li>
+        <li><span class="tick">4</span><span><b>Firehole Falls</b> on the short scenic drive home</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> ~1 hr each way</div>
+        <div class="chip"><span class="em">🚶</span> Flat boardwalks, our pace</div>
+        <div class="chip sleep"><span class="em">🛏</span> Same cottage — no packing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 8 · DAY 6 ========== -->
+  <section class="slide split" data-stop="3">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-gold">
+        <div class="fillbg">The Lower Falls</div>
+        <img data-file="Lwr Falls frm Artist Point.jpg" alt="The 308-foot Lower Falls from Artist Point">
+        <span class="tag">Artist Point — the 308-ft Lower Falls</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-rust">
+          <div class="fillbg">Hayden Valley bison</div>
+          <img data-file="Bison in Hayden Valley, Yellowstone NP (2).jpg" alt="Bison herd in Hayden Valley">
+          <span class="tag">Hayden Valley, from the car</span>
+        </div>
+        <div class="ph bg-lake">
+          <div class="fillbg">The painted canyon</div>
+          <img data-file="Lower Yellowstone Falls.jpg" alt="Lower Falls plunging into the golden canyon">
+          <span class="tag">Taller than Niagara</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 6 · Saturday, Sep 19</div>
+      <h1>Bison herds &amp; the <span class="accent">painted canyon</span></h1>
+      <p class="lede">Wildlife from the car windows, then the single most spectacular view of the whole trip.</p>
+      <ul class="stops">
+        <li><span class="tick">1</span><span><b>Gibbon Falls</b> — 84-ft waterfall, paved path steps from the car</span></li>
+        <li><span class="tick">2</span><span><b>Hayden Valley</b> — bison herds beside the road; we watch from pullouts</span></li>
+        <li><span class="tick">3</span><span><b>Artist Point</b> — the Lower Falls plunging into golden canyon walls. Paved to the railing</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> ~1½ hrs each way, scenic</div>
+        <div class="chip"><span class="em">🚶</span> Short paved paths only</div>
+        <div class="chip sleep"><span class="em">🛏</span> Same cottage — no packing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 9 · DAY 7 ========== -->
+  <section class="slide split" data-stop="4">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-sage">
+        <div class="fillbg">Mammoth Hot Springs</div>
+        <img data-file="Mammoth Hot Springs, Yellowstone National Park, View towards Northwest 20110819 1.jpg" alt="The travertine terraces of Mammoth Hot Springs">
+        <span class="tag">Mammoth's sculpted terraces</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-lake">
+          <div class="fillbg">The terraces</div>
+          <img data-file="Mammoth Hot Springs, Yellowstone National Park, View towards West 20110819 2.jpg" alt="Mammoth terraces, another view">
+          <span class="tag">Boardwalks + a drive-up loop</span>
+        </div>
+        <div class="ph bg-rust">
+          <div class="fillbg">One last bison jam</div>
+          <img data-file="American Bison (Yellowstone).jpg" alt="American bison in Yellowstone">
+          <span class="tag">Wildlife to the very end</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Day 7 · Sunday, Sep 20</div>
+      <h1>The <span class="accent">grand exit</span> north</h1>
+      <p class="lede">We leave through the top of the park — sculpted terraces, one last waterfall, and elk bugling on the lawns. September is their season.</p>
+      <ul class="stops">
+        <li><span class="tick">1</span><span><b>Mammoth Hot Springs</b> — upper-loop drive + short boardwalks</span></li>
+        <li><span class="tick">2</span><span><b>Elk on the lawns</b> — bulls bugling in Mammoth village</span></li>
+        <li><span class="tick">3</span><span><b>Undine Falls</b> — a last roadside waterfall</span></li>
+        <li><span class="tick">4</span><span>Out the North gate, through <b>Paradise Valley</b> to Bozeman</span></li>
+      </ul>
+      <div class="chips">
+        <div class="chip"><span class="em">🚗</span> ~4½ hrs total incl. stops</div>
+        <div class="chip"><span class="em">🚶</span> Short boardwalks, optional</div>
+        <div class="chip sleep"><span class="em">🛏</span> Hotel by Bozeman airport</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 10 · DAY 8 ========== -->
+  <section class="slide full" data-stop="5">
+    <div class="photo-bg">
+      <div class="art" data-art="teton"></div>
+      <img data-file="Nez Perce Peak Middle Teton Grand Teton Mount Owen Teewinot Mountain - Grand Teton NP 8-09-2014.jpg" alt="The Teton Range at the end of the journey">
+    </div>
+    <div class="scrim"></div>
+    <div class="center">
+      <div class="eyebrow">Day 8 · Monday, Sep 21</div>
+      <h1>Home by <span class="accent">lunch</span></h1>
+      <div class="sub">7:54 AM nonstop, Bozeman → Chicago · lands 11:59 AM</div>
+      <div class="meta">Raluca teaches at 2:30 with time to spare <span class="dot">•</span> full hearts, full camera rolls</div>
+    </div>
+  </section>
+
+  <!-- ========== 11 · COMFORT ========== -->
+  <section class="slide split" data-stop="0">
+    <div class="content-pane" style="flex:1 1 100%;align-items:center">
+      <div style="max-width:940px">
+        <div class="eyebrow">Designed for comfort</div>
+        <h1>Big scenery, <span class="accent">easy legs</span></h1>
+        <p class="lede">This whole trip was planned around one rule: see the best of the American West without a single hard mile.</p>
+        <div class="grid2">
+          <div class="card"><div class="big">0 hikes</div><p>Every famous sight is roadside or a short, flat, paved path or boardwalk — with benches along the way.</p></div>
+          <div class="card"><div class="big">≤ 1–2 mi</div><p>The most walking on any day, spread across many small stops. We set the pace, always.</p></div>
+          <div class="card"><div class="big">3 beds</div><p>Only three hotels in eight days. Three nights in Victor, three in our Yellowstone cottage, one in Bozeman.</p></div>
+          <div class="card"><div class="big">🧣 Layers</div><p>September: golden aspens, crisp air, thin crowds. Warm days, cold nights — pack a real jacket and cozy layers.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 12 · GREATEST HITS ========== -->
+  <section class="slide split" data-stop="0">
+    <div class="photo-pane">
+      <div class="ph ph-big bg-sage">
+        <div class="fillbg">Old Faithful</div>
+        <img data-file="Spring Old Faithful eruption from Observation Point.jpg" alt="Old Faithful erupting, seen from Observation Point">
+        <span class="tag">The earth's own fountain show</span>
+      </div>
+      <div class="ph-tiles">
+        <div class="ph bg-rust">
+          <div class="fillbg">The rainbow spring</div>
+          <img data-file="Grand prismatic spring.jpg" alt="Grand Prismatic Spring's rainbow rings">
+          <span class="tag">Grand Prismatic</span>
+        </div>
+        <div class="ph bg-gold">
+          <div class="fillbg">The falls</div>
+          <img data-file="Yellowstone - Lower Falls edit1.JPG" alt="The Lower Falls of the Yellowstone">
+          <span class="tag">The Lower Falls</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-pane">
+      <div class="eyebrow">Why this trip</div>
+      <h1>The <span class="accent">greatest hits</span>, all of them</h1>
+      <ul class="stops">
+        <li><span class="tick">⛰</span><span>The Teton Range mirrored in still water at dawn</span></li>
+        <li><span class="tick">⛲</span><span>Old Faithful &amp; the rainbow-colored Grand Prismatic Spring</span></li>
+        <li><span class="tick">💧</span><span>Seven waterfalls — capped by the 308-ft Lower Falls</span></li>
+        <li><span class="tick">🦬</span><span>Wild bison herds &amp; bugling elk, from the car windows</span></li>
+        <li><span class="tick">🏔</span><span>Sculpted hot-spring terraces at Mammoth</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 13 · BOOKINGS ========== -->
+  <section class="slide split" data-stop="0">
+    <div class="content-pane" style="flex:1 1 100%;align-items:center">
+      <div style="max-width:820px">
+        <div class="eyebrow">If we all say yes…</div>
+        <h1>Tonight we <span class="accent">book it</span></h1>
+        <ul class="booklist">
+          <li><span class="n">1</span><span>Flights: Mom, Dad &amp; Abhisek — Chicago → Jackson Hole, Mon Sep 14</span></li>
+          <li><span class="n">2</span><span>Raluca — Chicago → Jackson Hole nonstop, Thu Sep 17 (lands 12:07)</span></li>
+          <li><span class="n">3</span><span>Everyone home — Bozeman → Chicago nonstop, Mon Sep 21, 7:54 AM</span></li>
+          <li><span class="n">4</span><span>Cobblestone Hotel &amp; Suites, Victor ID — 3 nights (Sep 14–17)</span></li>
+          <li><span class="n">5</span><span>Firehole Cottage, West Yellowstone — 3 nights (Sep 17–20) · free cancellation until Sep 3</span></li>
+          <li><span class="n">6</span><span>Bozeman airport hotel — 1 night (Sep 20)</span></li>
+          <li><span class="n">7</span><span>Rental car — pick up Jackson Hole, drop Bozeman, unlimited miles</span></li>
+        </ul>
+        <div class="credit">Photographs: Wikimedia Commons contributors (Creative Commons / public domain). Loaded live — internet required.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="ribbon" aria-hidden="true"><div class="rline" id="rline"></div></div>
+<div id="hint">← → arrow keys, or tap the arrows</div>
+<div id="nav">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <div id="counter">1 / 13</div>
+  <button id="next" aria-label="Next slide">›</button>
+</div>
+
+<script>
+/* ---------- journey ribbon ---------- */
+const STOPS = [
+  {lbl:'Jackson ✈', x:6},
+  {lbl:'Victor, ID', x:22},
+  {lbl:'Grand Teton', x:40},
+  {lbl:'Yellowstone', x:60},
+  {lbl:'Mammoth', x:78},
+  {lbl:'Bozeman ✈', x:94}
+];
+const rline = document.getElementById('rline');
+STOPS.forEach(function(s){
+  const d = document.createElement('div');
+  d.className = 'rstop';
+  d.style.left = s.x + '%';
+  d.innerHTML = '<span class="lbl">' + s.lbl + '</span><span class="dotm"></span>';
+  rline.appendChild(d);
+});
+const rstops = Array.prototype.slice.call(document.querySelectorAll('.rstop'));
+
+/* ---------- slides & nav ---------- */
+const slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+let cur = 0;
+function show(i){
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach(function(s, k){ s.classList.toggle('active', k === cur); });
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + slides.length;
+  const stop = parseInt(slides[cur].getAttribute('data-stop') || '0', 10);
+  rstops.forEach(function(r, k){
+    r.classList.toggle('here', k === stop);
+    r.classList.toggle('done', k < stop);
+  });
+}
+document.getElementById('next').addEventListener('click', function(){ show(cur + 1); });
+document.getElementById('prev').addEventListener('click', function(){ show(cur - 1); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(cur + 1);
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+});
+show(0);
+
+/* ---------- poster art backdrop (title & closing slides) ---------- */
+const ART = {
+  teton: {sky:'#2E5266', far:'#4E7A8A', mid:'#274A3C', near:'#16352A', sun:'#E8B54D'}
+};
+function artSVG(p){
+  return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="800" height="600" fill="' + p.sky + '"/>' +
+    '<circle cx="590" cy="150" r="70" fill="' + p.sun + '" opacity="0.9"/>' +
+    '<path d="M0,340 L140,200 L230,300 L340,170 L470,330 L580,240 L700,330 L800,280 L800,600 L0,600 Z" fill="' + p.far + '"/>' +
+    '<path d="M0,420 L180,300 L320,410 L460,290 L620,420 L800,340 L800,600 L0,600 Z" fill="' + p.mid + '"/>' +
+    '<path d="M0,520 L220,430 L430,510 L640,440 L800,500 L800,600 L0,600 Z" fill="' + p.near + '"/>' +
+  '</svg>';
+}
+document.querySelectorAll('.art').forEach(function(el){
+  el.innerHTML = artSVG(ART.teton);
+});
+
+/* ---------- load photos from Wikimedia Commons (3 endpoints, in order) ---------- */
+let anyLoaded = false;
+function urlsFor(file){
+  const enc = encodeURIComponent(file);
+  return [
+    'https://commons.wikimedia.org/wiki/Special:FilePath/' + enc + '?width=1400',
+    'https://commons.wikimedia.org/w/thumb.php?f=' + enc + '&w=1200',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/' + enc
+  ];
+}
+document.querySelectorAll('img[data-file]').forEach(function(img){
+  const chain = urlsFor(img.getAttribute('data-file'));
+  let i = 0;
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('load', function(){ img.classList.add('loaded'); anyLoaded = true; });
+  img.addEventListener('error', function(){
+    i += 1;
+    if(i < chain.length){ img.src = chain[i]; }
+    else { img.remove(); }                 /* leave the colored, labeled cell */
+  });
+  img.src = chain[0];
+});
+/* self-diagnosis: if nothing has loaded after 7s, explain why */
+setTimeout(function(){
+  if(anyLoaded) return;
+  const b = document.createElement('div');
+  b.id = 'diagbar';
+  b.textContent = navigator.onLine === false
+    ? 'No internet connection — the photos load from the web. Reconnect and reload this page.'
+    : 'Photos are being blocked in this viewer. Download this file and open it in Chrome, Safari, or Edge — the pictures will appear there.';
+  document.body.appendChild(b);
+}, 7000);
+</script>
+</body>
+</html>
